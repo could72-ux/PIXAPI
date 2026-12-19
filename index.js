@@ -49,7 +49,9 @@ export default {
           aspectRatio: "2:3",
           batchSize: 1,
           loras: [
-            { modelId: "2085751821486873423", weight: 0.8 }
+            { modelId: "2085751821486873423", weight: 0.7 },
+            { modelId: "2088030526420603692", weight: 0.5 },
+            { modelId: "2084151906399067834", weight: 0.4 }
           ]
         }),
       });
@@ -90,4 +92,5 @@ export default {
     }
   },
 };
+
 
