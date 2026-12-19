@@ -1,8 +1,8 @@
 export default {
   async fetch(request) {
-    // PixAI 主模型 Version ID（請確認這兩個 LoRA 與此底模的架構相容）
+    // PixAI 官方最新 Tsubaki.3 Flash 版本 ID
     const MODEL_ID = "2050048243034896798";
-    const PIXAI_HOST = "https://api.pixai.art";
+    const PIXAI_HOST = "https://" + "api.pixai.art";
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
@@ -35,11 +35,7 @@ export default {
     try {
       const authHeader = request.headers.get("Authorization") || "";
       const body = await request.json();
-
-      // 若呼叫端沒有傳 prompt，預設改用寫實攝影風格
-      const prompt = body.prompt || "1girl, solo, photorealistic, raw photo, DSLR, realistic skin texture, natural lighting, depth of field";
-      // 負向提示詞，幫助排除動漫與塑膠感
-      const negativePrompt = body.negative_prompt || "anime, cartoon, illustration, painting, 3d render, cgi, doll, plastic skin, bad anatomy, bad hands";
+      const prompt = body.prompt || "1girl, solo, anime style";
 
       const createRes = await fetch(PIXAI_HOST + "/v2/image/create", {
         method: "POST",
@@ -50,12 +46,10 @@ export default {
         body: JSON.stringify({
           modelVersionId: MODEL_ID,
           prompt: prompt,
-          negativePrompt: negativePrompt,
           aspectRatio: "2:3",
           batchSize: 1,
           loras: [
-            { modelId: "2085732588445131638", weight: 0.7 },
-            { modelId: "2088030525833401117", weight: 0.7 }
+            { modelId: "2085751821486873423", weight: 0.8 }
           ]
         }),
       });
@@ -68,7 +62,6 @@ export default {
       const taskId = createData.id;
       let imageUrl = null;
 
-      // 每 3 秒檢查一次，最多 45 次（總計 135 秒且嚴格低於 50 次連線上限）
       for (let i = 0; i < 45; i++) {
         await new Promise((r) => setTimeout(r, 3000));
         const statusRes = await fetch(PIXAI_HOST + "/v2/task/" + taskId, {
@@ -97,3 +90,4 @@ export default {
     }
   },
 };
+
